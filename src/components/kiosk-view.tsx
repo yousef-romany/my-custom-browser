@@ -43,6 +43,8 @@ export default function KioskView() {
 
       if (savedAutoRefresh !== null) {
         setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
+      } else {
+        localStorage.setItem(AUTO_REFRESH_KEY, JSON.stringify(true));
       }
     }
   }, [isClient]);
@@ -145,7 +147,7 @@ export default function KioskView() {
       <Toaster />
       <div className="flex flex-col h-screen bg-background text-foreground font-body">
         <header className={cn(
-          "flex items-center justify-between p-3 border-b border-border/80 shadow-sm shrink-0 bg-card/80 backdrop-blur-sm transition-all duration-300 ease-in-out",
+          "flex items-center justify-between p-3 border-b border-border/80 shadow-sm shrink-0 bg-card/80 backdrop-blur-sm transition-all duration-300 ease-in-out z-10",
           isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
         )}>
           <div className="flex items-center gap-3">
@@ -192,7 +194,10 @@ export default function KioskView() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 overflow-hidden -mt-[calc(68px+1rem)] h-[calc(100%+68px+1rem)]">
+        <main className={cn(
+          "flex-1 p-4 overflow-hidden transition-[margin]",
+          isHeaderVisible ? 'mt-[68px]' : 'mt-0'
+        )}>
           {url && (
             <div className="absolute top-2 left-2 z-20">
               <Button onClick={() => setIsHeaderVisible(v => !v)} variant="ghost" size="icon" className="bg-card/50 hover:bg-card/80 backdrop-blur-sm">
