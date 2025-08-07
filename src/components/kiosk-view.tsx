@@ -33,13 +33,13 @@ export default function KioskView() {
 
   useEffect(() => {
     if (isClient) {
-      const savedUrl = localStorage.getItem(KIOSK_URL_KEY) || DEFAULT_URL;
+      const savedUrl = localStorage.getItem(KIOSK_URL_KEY);
       const savedAutoRefresh = localStorage.getItem(AUTO_REFRESH_KEY);
       
-      setUrl(savedUrl);
-      setInputUrl(savedUrl);
+      const initialUrl = savedUrl || DEFAULT_URL;
+      setUrl(initialUrl);
+      setInputUrl(initialUrl);
       setIsHeaderVisible(!savedUrl);
-
 
       if (savedAutoRefresh !== null) {
         setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
@@ -145,14 +145,14 @@ export default function KioskView() {
   return (
     <>
       <Toaster />
-      <div className="flex flex-col h-screen bg-background text-foreground font-body">
+      <div className="flex flex-col h-screen bg-background text-foreground">
         <header className={cn(
           "flex items-center justify-between p-3 border-b border-border/80 shadow-sm shrink-0 bg-card/80 backdrop-blur-sm transition-all duration-300 ease-in-out z-10",
           isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
         )}>
           <div className="flex items-center gap-3">
             <Monitor className="text-primary h-7 w-7" />
-            <h1 className="text-xl font-bold text-primary tracking-tight font-headline">Kiosk View</h1>
+            <h1 className="text-xl font-bold text-primary tracking-tight">Kiosk View</h1>
           </div>
           
           <div className="flex-1 flex justify-center px-8">
@@ -194,42 +194,41 @@ export default function KioskView() {
           </div>
         </header>
 
-        <main className={cn(
-          "flex-1 p-4 overflow-hidden transition-[margin]",
-          isHeaderVisible ? 'mt-[68px]' : 'mt-0'
-        )}>
-          {url && (
-            <div className="absolute top-2 left-2 z-20">
-              <Button onClick={() => setIsHeaderVisible(v => !v)} variant="ghost" size="icon" className="bg-card/50 hover:bg-card/80 backdrop-blur-sm">
-                {isHeaderVisible ? <PanelTopClose /> : <PanelTopOpen />}
-              </Button>
-            </div>
-          )}
-          <Card className="h-full w-full shadow-md rounded-xl overflow-hidden">
-            <CardContent className="p-0 h-full w-full">
-              {url ? (
-                <iframe
-                  key={refreshKey}
-                  src={url}
-                  title="Kiosk Content"
-                  className="w-full h-full border-0"
-                  sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts"
-                  onError={() => {
-                    toast({
-                      variant: 'destructive',
-                      title: 'Error loading page',
-                      description: 'There was an issue loading the URL. The site may be offline or block iframe access.',
-                    })
-                  }}
-                />
-              ) : (
-                <div className="flex items-center justify-center h-full bg-muted/40">
-                  <p className="text-muted-foreground text-lg">Please set a URL in the bar above to begin viewing.</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </main>
+        <div className={cn("flex-1 relative transition-[padding]", isHeaderVisible ? 'pt-[68px]' : 'pt-0')}>
+            {url && (
+              <div className="absolute top-2 left-2 z-20">
+                <Button onClick={() => setIsHeaderVisible(v => !v)} variant="ghost" size="icon" className={cn("bg-card/50 hover:bg-card/80 backdrop-blur-sm", isHeaderVisible && 'top-[72px] left-2')}>
+                  {isHeaderVisible ? <PanelTopClose /> : <PanelTopOpen />}
+                </Button>
+              </div>
+            )}
+            <main className="h-full w-full p-4">
+                <Card className="h-full w-full shadow-md rounded-xl overflow-hidden">
+                    <CardContent className="p-0 h-full w-full">
+                    {url ? (
+                        <iframe
+                        key={refreshKey}
+                        src={url}
+                        title="Kiosk Content"
+                        className="w-full h-full border-0"
+                        sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts"
+                        onError={() => {
+                            toast({
+                            variant: 'destructive',
+                            title: 'Error loading page',
+                            description: 'There was an issue loading the URL. The site may be offline or block iframe access.',
+                            })
+                        }}
+                        />
+                    ) : (
+                        <div className="flex items-center justify-center h-full bg-muted/40">
+                        <p className="text-muted-foreground text-lg">Please set a URL in the bar above to begin viewing.</p>
+                        </div>
+                    )}
+                    </CardContent>
+                </Card>
+            </main>
+        </div>
       </div>
     </>
   );
