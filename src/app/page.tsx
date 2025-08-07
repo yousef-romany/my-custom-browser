@@ -1,5 +1,5 @@
-import KioskView from '@/components/kiosk-view';
+import MainView from '@/components/kiosk-view';
 
 export default function Home() {
-  return <KioskView />;
+  return <MainView />;
 }

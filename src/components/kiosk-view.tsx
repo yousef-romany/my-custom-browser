@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -14,7 +15,7 @@ const KIOSK_URL_KEY = 'kiosk-url';
 const DEFAULT_URL = 'https://www.wikipedia.org';
 
 // Sub-component for the header
-function KioskHeader({ 
+function MainHeader({ 
   isVisible, 
   inputUrl, 
   setInputUrl, 
@@ -35,7 +36,7 @@ function KioskHeader({
     )}>
       <div className="flex items-center gap-3">
         <Monitor className="text-primary h-7 w-7" />
-        <h1 className="text-xl font-bold text-primary tracking-tight">Kiosk View</h1>
+        <h1 className="text-xl font-bold text-primary tracking-tight">Nexo-Codee</h1>
       </div>
       
       <div className="flex-1 flex justify-center px-8">
@@ -67,7 +68,7 @@ function KioskHeader({
 }
 
 // Sub-component for the main content
-function KioskContent({ url, refreshKey, toast }: { url: string; refreshKey: number; toast: any }) {
+function MainContent({ url, refreshKey, toast }: { url: string; refreshKey: number; toast: any }) {
   return (
     <main className="h-full w-full p-4">
       <Card className="h-full w-full shadow-md rounded-xl overflow-hidden">
@@ -99,7 +100,7 @@ function KioskContent({ url, refreshKey, toast }: { url: string; refreshKey: num
 }
 
 // Sub-component for the toggle button
-function KioskToggleButton({ isVisible, setVisible, hasUrl }: { isVisible: boolean; setVisible: (fn: (v: boolean) => boolean) => void; hasUrl: boolean }) {
+function MainToggleButton({ isVisible, setVisible, hasUrl }: { isVisible: boolean; setVisible: (fn: (v: boolean) => boolean) => void; hasUrl: boolean }) {
   if (!hasUrl) return null;
 
   return (
@@ -117,7 +118,7 @@ function KioskToggleButton({ isVisible, setVisible, hasUrl }: { isVisible: boole
 }
 
 
-export default function KioskView() {
+export default function MainView() {
   const [url, setUrl] = useState<string>('');
   const [inputUrl, setInputUrl] = useState<string>('');
   const [refreshKey, setRefreshKey] = useState<number>(0);
@@ -181,13 +182,13 @@ export default function KioskView() {
       <div className="flex flex-col h-screen bg-background text-foreground">
         
         <div className="relative flex-1">
-          <KioskToggleButton isVisible={isHeaderVisible} setVisible={setIsHeaderVisible} hasUrl={!!url} />
+          <MainToggleButton isVisible={isHeaderVisible} setVisible={setIsHeaderVisible} hasUrl={!!url} />
           
           <div className={cn("absolute inset-0 transition-[padding-top] duration-300 ease-in-out", isHeaderVisible ? 'pt-[68px]' : 'pt-0')}>
-              <KioskContent url={url} refreshKey={refreshKey} toast={toast} />
+              <MainContent url={url} refreshKey={refreshKey} toast={toast} />
           </div>
 
-           <KioskHeader 
+           <MainHeader 
             isVisible={isHeaderVisible}
             inputUrl={inputUrl}
             setInputUrl={setInputUrl}
