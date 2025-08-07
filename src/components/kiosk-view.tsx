@@ -27,7 +27,7 @@ export default function KioskView() {
     const savedUrl = localStorage.getItem(KIOSK_URL_KEY);
     const savedAutoRefresh = localStorage.getItem(AUTO_REFRESH_KEY);
     
-    const initialUrl = savedUrl || 'http://192.168.1.50:3000';
+    const initialUrl = savedUrl || 'https://placehold.co/1280x720/png?text=Enter+a+URL+above';
     setUrl(initialUrl);
     setInputUrl(initialUrl);
 
@@ -187,7 +187,7 @@ export default function KioskView() {
                     toast({
                       variant: 'destructive',
                       title: 'Error loading page',
-                      description: 'There was an issue loading the URL. It may be offline or blocking iframe access.',
+                      description: 'There was an issue loading the URL. The site may be offline or block iframe access.',
                     })
                   }}
                 />
