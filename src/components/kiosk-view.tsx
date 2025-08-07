@@ -1,12 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { detectContentChange } from '@/ai/flows/detect-content-change';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { RefreshCw, Monitor, Loader2, Globe, PanelTopOpen, PanelTopClose } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,7 +11,6 @@ import { cn } from '@/lib/utils';
 import { ThemeToggleButton } from '@/components/theme-toggle-button';
 
 const KIOSK_URL_KEY = 'kiosk-url';
-const AUTO_REFRESH_KEY = 'kiosk-auto-refresh';
 const DEFAULT_URL = 'https://www.wikipedia.org';
 
 // Sub-component for the header
@@ -23,18 +19,12 @@ function KioskHeader({
   inputUrl, 
   setInputUrl, 
   handleUrlSubmit, 
-  isChecking, 
-  autoRefreshEnabled, 
-  handleAutoRefreshToggle, 
   handleManualRefresh 
 }: {
   isVisible: boolean;
   inputUrl: string;
   setInputUrl: (url: string) => void;
   handleUrlSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  isChecking: boolean;
-  autoRefreshEnabled: boolean;
-  handleAutoRefreshToggle: (checked: boolean) => void;
   handleManualRefresh: () => void;
 }) {
   return (
@@ -67,20 +57,6 @@ function KioskHeader({
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center space-x-2">
-          {isChecking ? (
-             <Loader2 className="animate-spin h-4 w-4 text-accent" />
-          ) : (
-            <div className="w-4 h-4" /> 
-          )}
-          <Label htmlFor="auto-refresh" className="text-sm cursor-pointer">Auto-Refresh</Label>
-           <Switch
-            id="auto-refresh"
-            checked={autoRefreshEnabled}
-            onCheckedChange={handleAutoRefreshToggle}
-            aria-label="Toggle auto-refresh"
-          />
-        </div>
         <Button onClick={handleManualRefresh} variant="outline" size="icon" aria-label="Manual Refresh">
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -144,10 +120,7 @@ function KioskToggleButton({ isVisible, setVisible, hasUrl }: { isVisible: boole
 export default function KioskView() {
   const [url, setUrl] = useState<string>('');
   const [inputUrl, setInputUrl] = useState<string>('');
-  const [lastContent, setLastContent] = useState<string>('');
-  const [isChecking, setIsChecking] = useState<boolean>(false);
   const [refreshKey, setRefreshKey] = useState<number>(0);
-  const [autoRefreshEnabled, setAutoRefreshEnabled] = useState<boolean>(true);
   const [isClient, setIsClient] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const { toast } = useToast();
@@ -155,7 +128,6 @@ export default function KioskView() {
   useEffect(() => {
     setIsClient(true);
     const savedUrl = localStorage.getItem(KIOSK_URL_KEY);
-    const savedAutoRefresh = localStorage.getItem(AUTO_REFRESH_KEY);
     
     const initialUrl = savedUrl || DEFAULT_URL;
     setUrl(initialUrl);
@@ -164,68 +136,11 @@ export default function KioskView() {
     if (savedUrl) {
       setIsHeaderVisible(false);
     }
-
-    if (savedAutoRefresh !== null) {
-      setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
-    } else {
-      localStorage.setItem(AUTO_REFRESH_KEY, JSON.stringify(true));
-    }
   }, []);
   
   const doRefresh = useCallback(() => {
     setRefreshKey(prev => prev + 1);
   }, []);
-
-  const primeContent = useCallback(async (targetUrl: string) => {
-    if (!targetUrl) return;
-    try {
-      const result = await detectContentChange({ url: targetUrl });
-      setLastContent(result.newContent);
-    } catch (error) {
-      console.error("Failed to prime content", error);
-      toast({
-        variant: 'destructive',
-        title: 'Initial Content Fetch Failed',
-        description: 'Could not fetch content from the URL. Auto-refresh may not work correctly.',
-      });
-    }
-  }, [toast]);
-
-  useEffect(() => {
-    if (url) {
-        primeContent(url);
-    }
-  }, [url, primeContent]);
-
-  useEffect(() => {
-    if (!isClient) return;
-    const interval = setInterval(async () => {
-      if (!autoRefreshEnabled || isChecking || !url || !lastContent) {
-        return;
-      }
-
-      setIsChecking(true);
-      try {
-        const result = await detectContentChange({ url, previousContent: lastContent });
-        
-        if (result.contentChanged) {
-          setLastContent(result.newContent);
-          doRefresh();
-          toast({
-            title: "Content Updated",
-            description: `Page refreshed automatically due to detected changes.`,
-            className: 'border-accent',
-          });
-        }
-      } catch (error) {
-        console.error("Auto-refresh check failed:", error);
-      } finally {
-        setIsChecking(false);
-      }
-    }, 15000);
-
-    return () => clearInterval(interval);
-  }, [url, autoRefreshEnabled, isChecking, lastContent, toast, doRefresh, isClient]);
 
   const handleUrlSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -233,7 +148,6 @@ export default function KioskView() {
       new URL(inputUrl);
       setUrl(inputUrl);
       localStorage.setItem(KIOSK_URL_KEY, inputUrl);
-      setLastContent('');
       doRefresh();
       setIsHeaderVisible(false);
       toast({
@@ -257,11 +171,6 @@ export default function KioskView() {
     });
   };
   
-  const handleAutoRefreshToggle = (checked: boolean) => {
-    setAutoRefreshEnabled(checked);
-    localStorage.setItem(AUTO_REFRESH_KEY, JSON.stringify(checked));
-  };
-  
   if (!isClient) {
     return <div className="flex items-center justify-center h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
@@ -283,9 +192,6 @@ export default function KioskView() {
             inputUrl={inputUrl}
             setInputUrl={setInputUrl}
             handleUrlSubmit={handleUrlSubmit}
-            isChecking={isChecking}
-            autoRefreshEnabled={autoRefreshEnabled}
-            handleAutoRefreshToggle={handleAutoRefreshToggle}
             handleManualRefresh={handleManualRefresh}
           />
         </div>
