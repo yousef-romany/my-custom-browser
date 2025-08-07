@@ -11,6 +11,7 @@ import { RefreshCw, Monitor, Loader2, Globe, PanelTopOpen, PanelTopClose } from 
 import { useToast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
+import { ThemeToggleButton } from '@/components/theme-toggle-button';
 
 const KIOSK_URL_KEY = 'kiosk-url';
 const AUTO_REFRESH_KEY = 'kiosk-auto-refresh';
@@ -83,6 +84,7 @@ function KioskHeader({
         <Button onClick={handleManualRefresh} variant="outline" size="icon" aria-label="Manual Refresh">
           <RefreshCw className="h-4 w-4" />
         </Button>
+        <ThemeToggleButton />
       </div>
     </header>
   );
