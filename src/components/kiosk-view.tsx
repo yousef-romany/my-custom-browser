@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { RefreshCw, Monitor, Loader2, Globe, PanelTopOpen, PanelTopClose } from 'lucide-react';
+import { RefreshCw, Monitor, Loader2, Globe, PanelTopOpen, PanelTopClose, Printer } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
@@ -20,13 +20,15 @@ function MainHeader({
   inputUrl, 
   setInputUrl, 
   handleUrlSubmit, 
-  handleManualRefresh 
+  handleManualRefresh,
+  handlePrint
 }: {
   isVisible: boolean;
   inputUrl: string;
   setInputUrl: (url: string) => void;
   handleUrlSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   handleManualRefresh: () => void;
+  handlePrint: () => void;
 }) {
   return (
     <header className={cn(
@@ -58,6 +60,9 @@ function MainHeader({
       </div>
 
       <div className="flex items-center gap-4">
+        <Button onClick={handlePrint} variant="outline" size="icon" aria-label="Print Page">
+          <Printer className="h-4 w-4" />
+        </Button>
         <Button onClick={handleManualRefresh} variant="outline" size="icon" aria-label="Manual Refresh">
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -68,18 +73,19 @@ function MainHeader({
 }
 
 // Sub-component for the main content
-function MainContent({ url, refreshKey, toast }: { url: string; refreshKey: number; toast: any }) {
+function MainContent({ url, refreshKey, toast, iframeRef }: { url: string; refreshKey: number; toast: any; iframeRef: React.RefObject<HTMLIFrameElement> }) {
   return (
     <main className="h-full w-full p-4">
       <Card className="h-full w-full shadow-md rounded-xl overflow-hidden">
         <CardContent className="p-0 h-full w-full">
           {url ? (
             <iframe
+              ref={iframeRef}
               key={refreshKey}
               src={url}
               title="Kiosk Content"
               className="w-full h-full border-0"
-              sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts"
+              sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts allow-print"
               onError={() => {
                 toast({
                   variant: 'destructive',
@@ -124,6 +130,7 @@ export default function MainView() {
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [isClient, setIsClient] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -171,6 +178,19 @@ export default function MainView() {
       description: "Manual refresh initiated.",
     });
   };
+
+  const handlePrint = () => {
+    if (iframeRef.current?.contentWindow) {
+      // Add a sandbox rule to allow printing
+      iframeRef.current.contentWindow.print();
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Print Error",
+        description: "Could not access the content to print.",
+      });
+    }
+  };
   
   if (!isClient) {
     return <div className="flex items-center justify-center h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -185,7 +205,7 @@ export default function MainView() {
           <MainToggleButton isVisible={isHeaderVisible} setVisible={setIsHeaderVisible} hasUrl={!!url} />
           
           <div className={cn("absolute inset-0 transition-[padding-top] duration-300 ease-in-out", isHeaderVisible ? 'pt-[68px]' : 'pt-0')}>
-              <MainContent url={url} refreshKey={refreshKey} toast={toast} />
+              <MainContent url={url} refreshKey={refreshKey} toast={toast} iframeRef={iframeRef} />
           </div>
 
            <MainHeader 
@@ -194,6 +214,7 @@ export default function MainView() {
             setInputUrl={setInputUrl}
             handleUrlSubmit={handleUrlSubmit}
             handleManualRefresh={handleManualRefresh}
+            handlePrint={handlePrint}
           />
         </div>
       </div>
