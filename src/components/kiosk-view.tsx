@@ -13,7 +13,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 const KIOSK_URL_KEY = 'kiosk-url';
 const AUTO_REFRESH_KEY = 'kiosk-auto-refresh';
-const DEFAULT_URL = 'https://placehold.co/1280x720/png';
+const DEFAULT_URL = 'https://www.wikipedia.org';
 
 export default function KioskView() {
   const [url, setUrl] = useState<string>('');
@@ -27,16 +27,21 @@ export default function KioskView() {
 
   useEffect(() => {
     setIsClient(true);
-    const savedUrl = localStorage.getItem(KIOSK_URL_KEY) || DEFAULT_URL;
-    const savedAutoRefresh = localStorage.getItem(AUTO_REFRESH_KEY);
-    
-    setUrl(savedUrl);
-    setInputUrl(savedUrl);
-
-    if (savedAutoRefresh !== null) {
-      setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
-    }
   }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      const savedUrl = localStorage.getItem(KIOSK_URL_KEY) || DEFAULT_URL;
+      const savedAutoRefresh = localStorage.getItem(AUTO_REFRESH_KEY);
+      
+      setUrl(savedUrl);
+      setInputUrl(savedUrl);
+
+      if (savedAutoRefresh !== null) {
+        setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
+      }
+    }
+  }, [isClient]);
   
   const doRefresh = useCallback(() => {
     setRefreshKey(prev => prev + 1);
