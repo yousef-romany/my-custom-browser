@@ -7,9 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { RefreshCw, Monitor, Loader2, Globe } from 'lucide-react';
+import { RefreshCw, Monitor, Loader2, Globe, PanelTopOpen, PanelTopClose } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
+import { cn } from '@/lib/utils';
 
 const KIOSK_URL_KEY = 'kiosk-url';
 const AUTO_REFRESH_KEY = 'kiosk-auto-refresh';
@@ -23,6 +24,7 @@ export default function KioskView() {
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [autoRefreshEnabled, setAutoRefreshEnabled] = useState<boolean>(true);
   const [isClient, setIsClient] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -36,6 +38,8 @@ export default function KioskView() {
       
       setUrl(savedUrl);
       setInputUrl(savedUrl);
+      setIsHeaderVisible(!savedUrl);
+
 
       if (savedAutoRefresh !== null) {
         setAutoRefreshEnabled(JSON.parse(savedAutoRefresh));
@@ -105,6 +109,7 @@ export default function KioskView() {
       localStorage.setItem(KIOSK_URL_KEY, inputUrl);
       setLastContent('');
       doRefresh();
+      setIsHeaderVisible(false);
       toast({
         title: "URL Updated",
         description: `Now displaying: ${inputUrl}`,
@@ -139,7 +144,10 @@ export default function KioskView() {
     <>
       <Toaster />
       <div className="flex flex-col h-screen bg-background text-foreground font-body">
-        <header className="flex items-center justify-between p-3 border-b border-border/80 shadow-sm shrink-0 bg-card/80 backdrop-blur-sm">
+        <header className={cn(
+          "flex items-center justify-between p-3 border-b border-border/80 shadow-sm shrink-0 bg-card/80 backdrop-blur-sm transition-all duration-300 ease-in-out",
+          isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
+        )}>
           <div className="flex items-center gap-3">
             <Monitor className="text-primary h-7 w-7" />
             <h1 className="text-xl font-bold text-primary tracking-tight font-headline">Kiosk View</h1>
@@ -184,7 +192,14 @@ export default function KioskView() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 overflow-hidden">
+        <main className="flex-1 p-4 overflow-hidden -mt-[calc(68px+1rem)] h-[calc(100%+68px+1rem)]">
+          {url && (
+            <div className="absolute top-2 left-2 z-20">
+              <Button onClick={() => setIsHeaderVisible(v => !v)} variant="ghost" size="icon" className="bg-card/50 hover:bg-card/80 backdrop-blur-sm">
+                {isHeaderVisible ? <PanelTopClose /> : <PanelTopOpen />}
+              </Button>
+            </div>
+          )}
           <Card className="h-full w-full shadow-md rounded-xl overflow-hidden">
             <CardContent className="p-0 h-full w-full">
               {url ? (
